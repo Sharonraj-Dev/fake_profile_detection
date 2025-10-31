@@ -1,0 +1,83 @@
+{% extends 'detection/base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 mb-4">Detect Fake Social Media Profiles</h1>
+        <p class="lead mb-4">Advanced AI-powered system to identify and analyze suspicious social media accounts</p>
+        <a href="{% url 'detection:analyze_profile' %}" class="btn btn-light btn-lg">
+            <i class="fas fa-search"></i> Analyze Profile Now
+        </a>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col">
+                <h2>How It Works</h2>
+                <p class="lead">Our advanced detection system analyzes multiple factors to identify fake profiles</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-user-shield fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Profile Analysis</h5>
+                        <p class="card-text">Comprehensive analysis of profile information, activity patterns, and metadata</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">AI-Powered Detection</h5>
+                        <p class="card-text">Machine learning algorithms trained on thousands of verified fake and real profiles</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-chart-bar fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Detailed Reports</h5>
+                        <p class="card-text">Comprehensive reports with confidence scores and feature analysis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Analyses -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-4">Recent Analyses</h2>
+        <div class="row">
+            {% for analysis in recent_analyses %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card result-card {% if analysis.status == 'fake' %}fake-result{% else %}real-result{% endif %}">
+                    <div class="card-body">
+                        <h6 class="card-title">{{ analysis.username }}</h6>
+                        <p class="card-text">
+                            <span class="badge {% if analysis.status == 'fake' %}bg-danger{% else %}bg-success{% endif %}">
+                                {{ analysis.status|title }}
+                            </span>
+                            <small class="text-muted">Confidence: {{ analysis.confidence_score|floatformat:2 }}</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No analyses yet. Be the first to analyze a profile!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

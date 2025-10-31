@@ -1,0 +1,93 @@
+{% extends 'detection/base.html' %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header {% if analysis.status == 'fake' %}bg-danger{% else %}bg-success{% endif %} text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-{% if analysis.status == 'fake' %}exclamation-triangle{% else %}check-circle{% endif %}"></i>
+                        Analysis Result: {{ analysis.username }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Summary -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Profile Summary</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Username:</th>
+                                    <td>{{ analysis.username }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Full Name:</th>
+                                    <td>{{ analysis.full_name|default:"Not provided" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Followers:</th>
+                                    <td>{{ analysis.followers_count }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Following:</th>
+                                    <td>{{ analysis.following_count }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Posts:</th>
+                                    <td>{{ analysis.posts_count }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Account Age:</th>
+                                    <td>{{ analysis.account_age_days }} days</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Detection Result</h5>
+                            <div class="text-center p-4">
+                                <div class="display-4 {% if analysis.status == 'fake' %}text-danger{% else %}text-success{% endif %}">
+                                    {{ analysis.status|upper }}
+                                </div>
+                                <p class="lead">Fake Probability: {{ analysis.fake_probability|floatformat:2 }}%</p>
+                                <p>Confidence Score: {{ analysis.confidence_score|floatformat:2 }}%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature Importance -->
+                    <h5>Key Factors</h5>
+                    <div class="row">
+                        {% for feature in features %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ feature.feature_name|title }}</h6>
+                                    <p class="card-text">
+                                        Value: <strong>{{ feature.feature_value|floatformat:2 }}</strong><br>
+                                        Importance: <strong>{{ feature.importance|floatformat:4 }}</strong>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'detection:analyze_profile' %}" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Analyze Another Profile
+                        </a>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'detection:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

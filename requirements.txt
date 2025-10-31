@@ -1,0 +1,13 @@
+Django
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+joblib
+python-decouple
+Pillow
+requests
+beautifulsoup4
+nltk
+textblob

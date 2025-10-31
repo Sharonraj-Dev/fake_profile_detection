@@ -1,0 +1,96 @@
+{% extends 'detection/base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+    
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Analyses</h5>
+                    <p class="card-text display-4">{{ total_analyses }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Real Profiles</h5>
+                    <p class="card-text display-4">{{ real_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Fake Profiles</h5>
+                    <p class="card-text display-4">{{ fake_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Accuracy</h5>
+                    <p class="card-text display-4">
+                        {% if total_analyses > 0 %}
+                            {{ real_count|add:fake_count|div:total_analyses|floatformat:2 }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis History -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Analysis History</h5>
+        </div>
+        <div class="card-body">
+            {% if analyses %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Fake Probability</th>
+                            <th>Confidence</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for analysis in analyses %}
+                        <tr>
+                            <td>{{ analysis.username }}</td>
+                            <td>{{ analysis.created_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <span class="badge {% if analysis.status == 'fake' %}bg-danger{% else %}bg-success{% endif %}">
+                                    {{ analysis.status|title }}
+                                </span>
+                            </td>
+                            <td>{{ analysis.fake_probability|floatformat:2 }}%</td>
+                            <td>{{ analysis.confidence_score|floatformat:2 }}%</td>
+                            <td>
+                                <a href="{% url 'detection:result' analysis.id %}" class="btn btn-sm btn-outline-primary">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No analyses yet. <a href="{% url 'detection:analyze_profile' %}">Analyze your first profile!</a></p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
